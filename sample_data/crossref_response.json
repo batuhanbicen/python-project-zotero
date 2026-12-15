@@ -1,0 +1,14 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.1234/demo.network",
+    "type": "journal-article",
+    "title": ["Computer Network Security"],
+    "author": [{"given": "Jane", "family": "Brown"}, {"given": "Alex", "family": "Lee"}],
+    "published": {"date-parts": [[2023, 5, 12]]},
+    "container-title": ["Example Computer Science Journal"],
+    "volume": "12", "issue": "2", "page": "10-20",
+    "URL": "https://doi.org/10.1234/demo.network"
+  }
+}

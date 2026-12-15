@@ -1,0 +1,5 @@
+[
+  {"title": "Introduction to Machine Learning", "authors": ["John Smith"], "year": 2024, "source_type": "book", "publisher": "Example Press"},
+  {"title": "Computer Network Security", "authors": ["Jane Brown", "Alex Lee"], "year": 2023, "source_type": "article", "journal": "Example Computer Science Journal", "volume": "12", "issue": "2", "pages": "10-20", "doi": "10.1234/demo.network"},
+  {"title": "Yazılım Testi Temelleri", "authors": ["Deniz Kaya"], "year": 2025, "source_type": "book", "publisher": "Örnek Yayınları", "is_favorite": true}
+]

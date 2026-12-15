@@ -1,0 +1,7 @@
+WINDOW_SIZE = "1280x800"
+MIN_SIZE = (1000, 650)
+APPEARANCE_MODE = "System"
+COLOR_THEME = "blue"
+PADDING = 12
+TITLE_FONT = ("Segoe UI", 18, "bold")
+BODY_FONT = ("Segoe UI", 13)
