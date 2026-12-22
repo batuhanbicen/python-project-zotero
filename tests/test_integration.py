@@ -6,10 +6,11 @@ from unittest.mock import Mock, patch
 
 import requests
 
-from core.exceptions import APIError
+from core.exceptions import APIError, ValidationError
 from modules.integration.crossref_client import CrossrefClient
 from modules.integration.doi_validator import DOIValidator
 from modules.integration.metadata_parser import MetadataParser
+from modules.integration.service import IntegrationService
 
 SAMPLE_FILE = Path(__file__).parent.parent / "sample_data" / "crossref_response.json"
 
@@ -129,6 +130,33 @@ class MetadataParserTests(unittest.TestCase):
     def test_abstract_tags_are_removed(self):
         abstract = "<jats:title>Özet</jats:title><jats:p>H<jats:sub>2</jats:sub>O &amp; tuz</jats:p>"
         self.assertEqual(self.parse(abstract=abstract).abstract, "Özet H2O & tuz")
+
+
+class IntegrationServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock()
+        self.service = IntegrationService(self.client)
+
+    def test_fetch_metadata_returns_reference(self):
+        self.client.get_work.return_value = json.loads(
+            SAMPLE_FILE.read_text(encoding="utf-8")
+        )
+
+        reference = self.service.fetch_metadata("https://doi.org/10.1234/DEMO.network")
+
+        self.assertEqual(reference.title, "Computer Network Security")
+        self.assertIsNone(reference.id)
+        self.client.get_work.assert_called_once_with("10.1234/demo.network")
+
+    def test_invalid_doi_does_not_send_request(self):
+        with self.assertRaises(ValidationError):
+            self.service.fetch_metadata("merhaba")
+        self.client.get_work.assert_not_called()
+
+    def test_api_error_reaches_caller(self):
+        self.client.get_work.side_effect = APIError("Bu DOI için kaynak bulunamadı.")
+        with self.assertRaisesRegex(APIError, "bulunamadı"):
+            self.service.fetch_metadata("10.1234/yok")
 
 
 if __name__ == "__main__":
