@@ -1,5 +1,7 @@
 """Integration modülünün testleri (Kişi 5). İnternet ve arayüz kullanmaz."""
+import json
 import unittest
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 import requests
@@ -7,6 +9,9 @@ import requests
 from core.exceptions import APIError
 from modules.integration.crossref_client import CrossrefClient
 from modules.integration.doi_validator import DOIValidator
+from modules.integration.metadata_parser import MetadataParser
+
+SAMPLE_FILE = Path(__file__).parent.parent / "sample_data" / "crossref_response.json"
 
 
 class DOIValidatorTests(unittest.TestCase):
@@ -68,6 +73,62 @@ class CrossrefClientTests(unittest.TestCase):
         mock_get.return_value.json.side_effect = ValueError()
         with self.assertRaisesRegex(APIError, "okunamadı"):
             self.client.get_work("10.1234/demo")
+
+
+class MetadataParserTests(unittest.TestCase):
+    def setUp(self):
+        self.parser = MetadataParser()
+
+    def parse(self, **fields):
+        """Verilen alanlarla küçük bir Crossref cevabı hazırlayıp çevirir."""
+        return self.parser.parse({"message": {"title": ["Test"], **fields}})
+
+    def test_sample_response(self):
+        data = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
+        reference = self.parser.parse(data)
+
+        self.assertEqual(reference.title, "Computer Network Security")
+        self.assertEqual(reference.authors, ["Jane Brown", "Alex Lee"])
+        self.assertEqual(reference.year, 2023)
+        self.assertEqual(reference.source_type, "article")
+        self.assertEqual(reference.doi, "10.1234/demo.network")
+        self.assertEqual(reference.journal, "Example Computer Science Journal")
+        self.assertEqual(reference.pages, "10-20")
+
+    def test_missing_fields_use_defaults(self):
+        reference = self.parse()
+        self.assertEqual(reference.authors, [])
+        self.assertIsNone(reference.year)
+        self.assertIsNone(reference.doi)
+        self.assertEqual(reference.journal, "")
+        self.assertEqual(reference.abstract, "")
+
+    def test_missing_title_raises_error(self):
+        for data in [{}, [], {"message": {}}, {"message": {"title": []}}]:
+            with self.subTest(data=data):
+                with self.assertRaises(APIError):
+                    self.parser.parse(data)
+
+    def test_book_types(self):
+        for book_type in ["book", "monograph", "edited-book", "reference-book"]:
+            with self.subTest(book_type=book_type):
+                self.assertEqual(self.parse(type=book_type).source_type, "book")
+
+    def test_year(self):
+        empty = {"date-parts": [[None]]}
+        issued = {"date-parts": [[2020, 3]]}
+        self.assertIsNone(self.parse(issued=empty).year)
+        self.assertEqual(self.parse(published=empty, issued=issued).year, 2020)
+
+    def test_organization_and_single_name_authors(self):
+        authors = [{"name": "Dünya Sağlık Örgütü"}, {"family": "Yılmaz"}, {}]
+        self.assertEqual(
+            self.parse(author=authors).authors, ["Dünya Sağlık Örgütü", "Yılmaz"]
+        )
+
+    def test_abstract_tags_are_removed(self):
+        abstract = "<jats:title>Özet</jats:title><jats:p>H<jats:sub>2</jats:sub>O &amp; tuz</jats:p>"
+        self.assertEqual(self.parse(abstract=abstract).abstract, "Özet H2O & tuz")
 
 
 if __name__ == "__main__":
