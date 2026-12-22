@@ -1,12 +1,15 @@
 """Integration modülünün testleri (Kişi 5). İnternet ve arayüz kullanmaz."""
+import csv
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 import requests
 
-from core.exceptions import APIError, ValidationError
+from core.exceptions import APIError, ValidationError, ZoteroError
+from core.models import Reference
 from modules.integration.crossref_client import CrossrefClient
 from modules.integration.doi_validator import DOIValidator
 from modules.integration.metadata_parser import MetadataParser
@@ -157,6 +160,49 @@ class IntegrationServiceTests(unittest.TestCase):
         self.client.get_work.side_effect = APIError("Bu DOI için kaynak bulunamadı.")
         with self.assertRaisesRegex(APIError, "bulunamadı"):
             self.service.fetch_metadata("10.1234/yok")
+
+
+class ExportTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.service = IntegrationService(Mock())
+        self.references = [
+            Reference(title="Yazılım, Şema", authors=["Çağla Öz", "Işık Gül"], year=2024, id=7),
+            Reference(title="Yılsız Kaynak"),
+        ]
+
+    def test_export_csv(self):
+        path = self.folder / "kaynaklar.csv"
+        self.service.export_csv(self.references, path)
+
+        with open(path, encoding="utf-8-sig", newline="") as file:
+            rows = list(csv.DictReader(file))
+
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["title"], "Yazılım, Şema")
+        self.assertEqual(json.loads(rows[0]["authors"]), ["Çağla Öz", "Işık Gül"])
+        self.assertEqual(rows[1]["year"], "")
+        self.assertNotIn("id", rows[0])
+
+    def test_export_json(self):
+        path = self.folder / "kaynaklar.json"
+        self.service.export_json(self.references, path)
+
+        text = path.read_text(encoding="utf-8")
+        data = json.loads(text)
+
+        self.assertIn("Çağla Öz", text)
+        self.assertEqual(data[0]["authors"], ["Çağla Öz", "Işık Gül"])
+        self.assertIsNone(data[1]["year"])
+        self.assertNotIn("id", data[0])
+
+    @patch("modules.integration.service.logger", Mock())
+    def test_file_error_has_clear_message(self):
+        path = self.folder / "olmayan_klasor" / "kaynaklar.csv"
+        with self.assertRaisesRegex(ZoteroError, "kaydedilemedi"):
+            self.service.export_csv(self.references, path)
 
 
 if __name__ == "__main__":
