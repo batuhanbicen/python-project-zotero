@@ -79,8 +79,8 @@ class LibraryFrame(ctk.CTkFrame):
 
         self.remove_col_btn = ctk.CTkButton(
             action_bar,
-            text="Koleksiyondan Çıkar",
-            width=165,
+            text="Çıkar",
+            width=75,
             command=self._on_remove_from_collection,
         )
         self.remove_col_btn.pack(side="left", padx=4)
