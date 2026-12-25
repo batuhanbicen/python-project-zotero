@@ -60,30 +60,29 @@ class LibraryFrame(ctk.CTkFrame):
         # Alt Hızlı Aksiyon Çubuğu (Favori ve Koleksiyon İşlemleri)
         action_bar = ctk.CTkFrame(self, fg_color="transparent")
         action_bar.grid(row=1, column=1, padx=(4, 6), pady=(0, 6), sticky="ew")
+        action_bar.grid_columnconfigure(0, weight=1)
+        action_bar.grid_columnconfigure(1, weight=1)
 
         self.fav_btn = ctk.CTkButton(
             action_bar,
             text="★ Favori Yap / Kaldır",
-            width=155,
             command=self._on_toggle_favorite,
         )
-        self.fav_btn.pack(side="left", padx=(0, 6))
+        self.fav_btn.grid(row=0, column=0, padx=(0, 4), pady=(0, 4), sticky="ew")
 
         self.add_col_btn = ctk.CTkButton(
             action_bar,
             text="Koleksiyona Ekle",
-            width=130,
             command=self._on_add_to_collection,
         )
-        self.add_col_btn.pack(side="left", padx=4)
+        self.add_col_btn.grid(row=0, column=1, padx=(4, 0), pady=(0, 4), sticky="ew")
 
         self.remove_col_btn = ctk.CTkButton(
             action_bar,
-            text="Çıkar",
-            width=75,
+            text="Koleksiyondan Çıkar",
             command=self._on_remove_from_collection,
         )
-        self.remove_col_btn.pack(side="left", padx=4)
+        self.remove_col_btn.grid(row=1, column=0, columnspan=2, pady=(2, 0), sticky="ew")
 
         self._unsubscribe = self.controller.subscribe(self.refresh)
         self.bind("<Destroy>", self._on_destroy)

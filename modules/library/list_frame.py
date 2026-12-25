@@ -87,16 +87,18 @@ class ReferenceListFrame(ctk.CTkFrame):
         self.tree.heading("authors", text="Yazarlar")
         self.tree.heading("year", text="Yıl")
 
-        self.tree.column("fav", width=36, anchor="center", stretch=False)
-        self.tree.column("title", width=230, anchor="w")
-        self.tree.column("authors", width=160, anchor="w")
-        self.tree.column("year", width=65, anchor="center", stretch=False)
+        self.tree.column("fav", width=32, minwidth=28, anchor="center", stretch=False)
+        self.tree.column("title", width=150, minwidth=100, anchor="w", stretch=True)
+        self.tree.column("authors", width=110, minwidth=80, anchor="w", stretch=True)
+        self.tree.column("year", width=50, minwidth=45, anchor="center", stretch=False)
 
         scrollbar = ttk.Scrollbar(table_container, orient="vertical", command=self.tree.yview)
-        self.tree.configure(yscrollcommand=scrollbar.set)
+        x_scrollbar = ttk.Scrollbar(table_container, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=scrollbar.set, xscrollcommand=x_scrollbar.set)
 
         self.tree.grid(row=0, column=0, sticky="nsew")
         scrollbar.grid(row=0, column=1, sticky="ns")
+        x_scrollbar.grid(row=1, column=0, sticky="ew")
 
         self.tree.bind("<<TreeviewSelect>>", self._handle_select)
 
