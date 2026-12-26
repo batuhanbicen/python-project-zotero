@@ -1,6 +1,8 @@
-# Mini Zotero — v0.1.0 Foundation
+# Mini Zotero — Kişi 1 ön inceleme sürümü
 
-5 kişilik Python projesi için ortak başlangıç kodu. **Bu bir Zotero klonunun final sürümü değildir.** Gerçek CRUD, koleksiyonlar, PDF/not işlemleri, kaynakça biçimlendirme ve Crossref entegrasyonu ekip üyelerinin görevidir. Arayüzde görülen örnek kaynaklar RAM'de tutulur; SQLite şeması ayrıdır ve hazırdır.
+[Kaynak yönetimi, demo ve sözlü sunum rehberi](modules/references/README.md)
+
+Ana uygulama makale ve kitapları SQLite veritabanına kaydeder. Bu sürümde PDF, not ve kaynakça panelleri de bulunur. Kütüphane organizasyonu ve Crossref entegrasyonu ayrı ekip görevleridir.
 
 ## 1. Kurulum (Windows PowerShell)
 
@@ -23,7 +25,7 @@ python3.12 -m venv .venv
 .venv/bin/python main.py
 ```
 
-Ana pencerenin ortasındaki örnek kaynağa tıklayın: sağdaki ve soldaki yer tutucular aynı kaynak ID'sini gösterir. Bu ortak controller bağlantısının demosudur. Veriler uygulama kapanınca sıfırlanır; gerçek veritabanı bağlantısı sonraki sprintte yapılacaktır.
+İlk açılışta **+ Yeni kaynak** ile başlayın. Ana uygulama verileri `data/zotero.db` içinde korur. Örnek kayıtlarla deneme için aşağıdaki ilk demo komutunu kullanın.
 
 ## 2. Bağımsız çalışma
 
@@ -63,7 +65,7 @@ Her demo sadece ilgili modülün arayüzünü ve ortak örnek veri listesini yü
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Testler GUI açmaz ve gerçek API çağırmaz. Geçici SQLite dosyaları kullanır. GitHub Actions dosyası PR'larda testleri çalıştırmak için hazırdır. Final uygulamanın özellikleri henüz test edilmiş değildir; bu testler yalnızca altyapıya aittir.
+Testler GUI açmaz ve gerçek API çağırmaz. Geçici SQLite dosyaları kullanır. GitHub Actions dosyası PR'larda testleri çalıştırmak için hazırdır. Testler ortak altyapının yanı sıra kaynak, PDF, not ve kaynakça işlemlerini kapsar.
 
 ## 5. Dokümanlar
 
@@ -72,4 +74,4 @@ Testler GUI açmaz ve gerçek API çağırmaz. Geçici SQLite dosyaları kullan�
 - [Ortak veri ve iletişim sözleşmeleri](docs/API_CONTRACTS.md)
 - [Yazılım mimarisi ve entegrasyon](docs/SOFTWARE_DESIGN.md)
 
-Ortak dosyalarda değişiklik yapmadan önce ekip ile anlaşın. Demo veri kaynağının gerçek servise geçirilmesi ve kaynak silindiğinde fiziksel PDF temizliği entegrasyon sırasında ayrıca tamamlanmalıdır.
+Ortak dosyalarda değişiklik yapmadan önce ekip ile anlaşın.
