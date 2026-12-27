@@ -112,7 +112,8 @@ class LibraryFrame(ctk.CTkFrame):
         self.refresh()
 
     def _on_list_select(self, reference_id: int | None) -> None:
-        self.controller.on_reference_selected(reference_id)
+        if reference_id != self.controller.state.selected_reference_id:
+            self.controller.on_reference_selected(reference_id)
 
     def _get_visible_references(self) -> list[Reference]:
         if self._filter_mode == "favorites":
